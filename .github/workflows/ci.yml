@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: []
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    env:
+      # Valeurs factices : uniquement pour que `prisma migrate deploy` et
+      # `next build` s'exécutent en CI. Aucune ne sert en production.
+      DATABASE_URL: "file:./ci.db"
+      AUTH_SECRET: "ci-secret-factice-sans-aucune-valeur-en-production"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Générer le client Prisma
+        run: npx prisma generate
+
+      - name: Préparer la base de test
+        run: npx prisma migrate deploy
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build

@@ -14,6 +14,20 @@ model User {
   createdAt    DateTime @default(now())
 }
 
+/**
+ * Anti-force brute sur la connexion coach. Une ligne par IP source : le compteur
+ * d'échecs est remis à zéro à la première connexion réussie, et l'IP est bloquée
+ * temporairement au-delà d'un seuil. Clé par IP (et non par email) pour qu'un
+ * attaquant ne puisse pas verrouiller le compte du coach légitime à distance.
+ */
+model LoginAttempt {
+  ip           String    @id
+  echecs       Int       @default(0)
+  fenetreDebut DateTime  @default(now())
+  bloqueJusqua DateTime?
+  updatedAt    DateTime  @updatedAt
+}
+
 model Settings {
   id             Int      @id @default(1)
   nomEntreprise  String   @default("Mon activité EAPAS")

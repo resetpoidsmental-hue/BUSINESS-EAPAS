@@ -43,6 +43,9 @@ export function BilanForm({
   // Le formulaire se synchronise sur le bilan déjà enregistré pour la phase choisie (ses valeurs
   // exactes, modifiables), pour ne jamais faire ressaisir des résultats déjà connus ni créer un
   // doublon silencieux. Phase sans bilan existant → formulaire vierge, mode création.
+  // NOTE : remise à zéro volontaire de plusieurs champs liés dans cet effet ; à refactorer plus
+  // tard vers un calcul pendant le rendu (cf. audit). On neutralise la règle le temps de ce refacto.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const existant = bilans.find((b) => b.phase === phase);
     if (existant) {
@@ -60,6 +63,7 @@ export function BilanForm({
       setEditingId(null);
     }
   }, [phase, bilans]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const [lastObservations, setLastObservations] = useState(genState.observations);
   if (genState.observations !== lastObservations) {

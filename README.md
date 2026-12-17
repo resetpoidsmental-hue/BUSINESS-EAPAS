@@ -70,6 +70,31 @@ score IPAQ, apports nutritionnels, progression des tests PASS) et en
 sécurité (hachage des mots de passe, des codes d'accès patients). Pas de
 tests end-to-end pour l'instant — à ajouter si l'app grossit.
 
+### Intégration continue (CI)
+
+À chaque push ou pull request, GitHub Actions (`.github/workflows/ci.yml`)
+installe les dépendances, génère le client Prisma, applique les migrations
+sur une base de test, puis lance `lint`, `test` et `build`. Objectif : ne
+jamais déployer un code qui ne compile pas ou qui casse les tests.
+
+### Suivi des erreurs (optionnel)
+
+En production, les erreurs serveur et client sont remontées automatiquement :
+- à **Sentry** si `SENTRY_DSN` est renseigné (tableau de bord d'erreurs) ;
+- en repli, une **alerte Telegram** si Telegram est configuré (anti-spam :
+  au plus une alerte par type d'erreur toutes les 10 min).
+
+Rien à installer côté serveur : laisse `SENTRY_DSN` vide pour t'en tenir aux
+logs + Telegram.
+
+### Anti-force brute sur la connexion
+
+La page de connexion bloque temporairement une adresse IP après plusieurs
+échecs (5 essais ; blocage de 15 min). Le blocage est par IP — un attaquant
+ne peut donc pas verrouiller ton compte à distance. En cas de souci de base
+de données, la protection s'efface d'elle-même pour ne jamais t'enfermer
+dehors.
+
 ### Évolution du schéma de base de données
 
 ```bash

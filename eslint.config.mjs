@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // vitrine/ is a separate Next.js project with its own lint config.
     "vitrine/**",
+    // scripts/ holds standalone CommonJS ops tools run with `node` (ex.
+    // déchiffrement de sauvegarde), hors de l'app : require() y est normal.
+    "scripts/**",
   ]),
 ]);
 

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { createCoachSession, destroyCoachSession, hashPassword, verifyPassword } from "@/lib/auth";
+import { adresseIp, estBloque, enregistrerEchec, reinitialiser } from "@/lib/login-throttle";
 
 export interface ActionState {
   error?: string;
@@ -49,15 +50,25 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     return { error: "Merci de renseigner ton email et ton mot de passe." };
   }
 
+  // Anti-force brute : au-delà d'un seuil d'échecs, l'IP est bloquée temporairement.
+  const ip = await adresseIp();
+  const blocage = await estBloque(ip);
+  if (blocage.bloque) {
+    return { error: `Trop de tentatives. Réessaie dans ${blocage.minutesRestantes} min.` };
+  }
+
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
+    await enregistrerEchec(ip);
     return { error: "Identifiants incorrects." };
   }
   const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) {
+    await enregistrerEchec(ip);
     return { error: "Identifiants incorrects." };
   }
 
+  await reinitialiser(ip);
   await createCoachSession({ userId: user.id, email: user.email, nom: user.nom });
   redirect("/dashboard");
 }
